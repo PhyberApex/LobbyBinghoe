@@ -29,7 +29,7 @@ const makeCard = (selectedFirst = false) => ({
 // State of the mocked composable; reset in beforeEach so mocks are stable per test
 let state: {
   loading: boolean
-  bingoCard: ReturnType<typeof ref>
+  bingoCard: ReturnType<typeof ref<ReturnType<typeof makeCard>>>
   fetchCard: ReturnType<typeof vi.fn>
   bingoFound: ReturnType<typeof ref<boolean>>
   lobbyHoeBingoFound: ReturnType<typeof ref<boolean>>
@@ -88,7 +88,7 @@ describe('BingoDetailsView.vue', () => {
     if (!button) throw new Error('Button not found')
     await button.trigger('click');
 
-    expect(state.bingoCard.value.bingoValues[0][0]).toBe(true);
+    expect(state.bingoCard.value?.bingoValues[0]?.[0]).toBe(true);
   });
 
   it('toggles field when clicking reference item', async () => {
@@ -96,7 +96,7 @@ describe('BingoDetailsView.vue', () => {
     if (!referenceItem) throw new Error('ReferenceItem not found')
     await referenceItem.trigger('click');
 
-    expect(state.bingoCard.value.bingoValues[0][0]).toBe(true);
+    expect(state.bingoCard.value?.bingoValues[0]?.[0]).toBe(true);
   });
 
   it('shows loading spinner when loading is true', async () => {
