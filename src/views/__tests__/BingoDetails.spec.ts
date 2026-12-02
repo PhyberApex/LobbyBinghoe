@@ -1,51 +1,66 @@
-import { mount } from '@vue/test-utils';
+import { mount, flushPromises } from '@vue/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ref } from 'vue';
 import BingoDetailsView from '../BingoDetailsView.vue';
-import { useRouter } from 'vue-router';
 
-// Mock the router
+
+const router = { push: vi.fn() }
 vi.mock('vue-router', () => ({
-  useRouter: () => ({
-    push: vi.fn()
-  })
+  useRouter: () => router,
 }))
 
-// Mock the useBingoCard composable
-const mockBingoCard = {
+const notify = vi.fn()
+const dialog = vi.fn()
+vi.mock('quasar', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('quasar')>()),
+  useQuasar: () => ({ notify, dialog }),
+}))
+
+const makeCard = (selectedFirst = false) => ({
   episode: 'Test Episode',
   id: 'test-123',
   isLocal: true,
-  bingoValues: Array(5).fill(Array(5).fill(false)),
-  bingoFacts: Array(5).fill(Array(5).fill('Test fact')),
+  bingoValues: Array.from({ length: 5 }, (_, r) =>
+    Array.from({ length: 5 }, (_, c) => selectedFirst && r === 0 && c === 0),
+  ),
+  bingoFacts: Array.from({ length: 5 }, () => Array(5).fill('Test fact')),
+})
+
+// State of the mocked composable; reset in beforeEach so mocks are stable per test
+let state: {
+  loading: boolean
+  bingoCard: ReturnType<typeof ref>
+  fetchCard: ReturnType<typeof vi.fn>
+  bingoFound: ReturnType<typeof ref<boolean>>
+  lobbyHoeBingoFound: ReturnType<typeof ref<boolean>>
+  removeCardFromStorage: ReturnType<typeof vi.fn>
 }
 
-const mockUseBingoCard = vi.fn(() => ({
-  loading: false,
-  bingoCard: ref(mockBingoCard),
-  fetchCard: vi.fn(),
-  bingoFound: ref(false),
-  lobbyHoeBingoFound: ref(false),
-  removeCardFromStorage: vi.fn(),
-}))
+const resetState = (overrides: Partial<typeof state> = {}) => {
+  state = {
+    loading: false,
+    bingoCard: ref(makeCard()),
+    fetchCard: vi.fn(),
+    bingoFound: ref(false),
+    lobbyHoeBingoFound: ref(false),
+    removeCardFromStorage: vi.fn(),
+    ...overrides,
+  }
+}
 
 vi.mock('@/composables/useBingoCard', () => ({
-  default: () => mockUseBingoCard()
+  default: () => state,
 }))
+
+const mountView = () => mount(BingoDetailsView, { props: { id: 'test-123' } })
 
 describe('BingoDetailsView.vue', () => {
   let wrapper: ReturnType<typeof mount>;
 
   beforeEach(() => {
-    // Reset all mocks before each test
     vi.clearAllMocks();
-
-    // Mount component with required props
-    wrapper = mount(BingoDetailsView, {
-      props: {
-        id: 'test-123'
-      }
-    });
+    resetState();
+    wrapper = mountView();
   });
 
   it('renders the component correctly', () => {
@@ -55,163 +70,95 @@ describe('BingoDetailsView.vue', () => {
   });
 
   it('creates a 5x5 grid of buttons', () => {
-    const buttons = wrapper.findAll('.square-btn');
-    expect(buttons).toHaveLength(25);
+    expect(wrapper.findAll('.bingo-cell')).toHaveLength(25);
   });
 
   it('displays numbers 1-25 in the grid', () => {
-    const buttons = wrapper.findAll('.square-btn');
-    buttons.forEach((button, index) => {
-      expect(button.text()).toBe(`${index + 1}`);
+    wrapper.findAll('.bingo-cell').forEach((button, index) => {
+      expect(button.find('.cell-num').text()).toBe(`${index + 1}`);
     });
   });
 
   it('creates reference items list', () => {
-    const referenceItems = wrapper.findAll('.reference-list .q-item');
-    expect(referenceItems).toHaveLength(25);
+    expect(wrapper.findAll('.legend-list .legend-item')).toHaveLength(25);
   });
 
   it('toggles field when clicking grid button', async () => {
-    const button = wrapper.findAll('.square-btn')[0];
+    const button = wrapper.findAll('.bingo-cell')[0];
     if (!button) throw new Error('Button not found')
     await button.trigger('click');
 
-    expect(mockUseBingoCard().bingoCard.value.bingoValues[0][0]).toBe(true);
+    expect(state.bingoCard.value.bingoValues[0][0]).toBe(true);
   });
 
   it('toggles field when clicking reference item', async () => {
-    const referenceItem = wrapper.findAll('.reference-list .q-item')[0];
-      if (!referenceItem) throw new Error('ReferenceItem not found')
+    const referenceItem = wrapper.findAll('.legend-list .legend-item')[0];
+    if (!referenceItem) throw new Error('ReferenceItem not found')
     await referenceItem.trigger('click');
 
-    expect(mockUseBingoCard().bingoCard.value.bingoValues[0][0]).toBe(true);
+    expect(state.bingoCard.value.bingoValues[0][0]).toBe(true);
   });
 
   it('shows loading spinner when loading is true', async () => {
-    mockUseBingoCard.mockImplementation(() => ({
-      loading: true,
-      bingoCard: ref(mockBingoCard),
-      fetchCard: vi.fn(),
-      bingoFound: ref(false),
-      lobbyHoeBingoFound: ref(false),
-      removeCardFromStorage: vi.fn(),
-    }));
-
-    const loadingWrapper = mount(BingoDetailsView, {
-      props: {
-        id: 'test-123'
-      }
-    });
+    resetState({ loading: true });
+    const loadingWrapper = mountView();
 
     expect(loadingWrapper.find('.q-spinner').exists()).toBe(true);
   });
 
   it('removes card and navigates to home when remove button is clicked', async () => {
-    const removeButton = wrapper.find('[icon="delete"]');
-    const { removeCardFromStorage } = mockUseBingoCard();
-    const router = useRouter();
+    dialog.mockReturnValue({ onOk: (cb: () => void) => cb() });
+    await wrapper.find('.remove-btn').trigger('click');
 
-    await removeButton.trigger('click');
-
-    expect(removeCardFromStorage).toHaveBeenCalled();
+    expect(dialog).toHaveBeenCalled();
+    expect(state.removeCardFromStorage).toHaveBeenCalled();
     expect(router.push).toHaveBeenCalledWith('/');
   });
 
   it('displays error banner when error occurs', async () => {
-    // Mock fetchCard to reject with an error
-    mockUseBingoCard.mockImplementation(() => ({
-      loading: false,
-      bingoCard: ref(mockBingoCard),
-      fetchCard: vi.fn().mockRejectedValue(new Error('Test error')),
-      bingoFound: ref(false),
-      lobbyHoeBingoFound: ref(false),
-      removeCardFromStorage: vi.fn(),
-    }));
+    resetState({ fetchCard: vi.fn().mockRejectedValue(new Error('Test error')) });
+    const errorWrapper = mountView();
 
-    const errorWrapper = mount(BingoDetailsView, {
-      props: {
-        id: 'test-123'
-      }
-    });
-
-    await vi.runAllTimers();
-    expect(errorWrapper.find('.bg-negative').exists()).toBe(true);
+    await flushPromises();
+    expect(errorWrapper.find('.error-banner').exists()).toBe(true);
     expect(errorWrapper.text()).toContain('Test error');
+    expect(errorWrapper.find('.error-retry-btn').exists()).toBe(true);
   });
 
   it('fetches new card data when id prop changes', async () => {
-    const { fetchCard } = mockUseBingoCard();
-
     await wrapper.setProps({ id: 'new-test-id' });
 
-    expect(fetchCard).toHaveBeenCalledWith('new-test-id');
+    expect(state.fetchCard).toHaveBeenCalledWith('new-test-id');
   });
 
   it('applies correct styling for selected fields', async () => {
-    mockUseBingoCard.mockImplementation(() => ({
-      loading: false,
-      bingoCard: ref({
-        ...mockBingoCard,
-        bingoValues: [[true, false, false, false, false], ...Array(4).fill(Array(5).fill(false))]
-      }),
-      fetchCard: vi.fn(),
-      bingoFound: ref(false),
-      lobbyHoeBingoFound: ref(false),
-      removeCardFromStorage: vi.fn(),
-    }));
-
-    const testWrapper = mount(BingoDetailsView, {
-      props: {
-        id: 'test-123'
-      }
-    });
+    resetState({ bingoCard: ref(makeCard(true)) });
+    const testWrapper = mountView();
 
     await testWrapper.vm.$nextTick();
 
-    const selectedButton = testWrapper.findAll('.square-btn')[0];
-    const selectedReference = testWrapper.findAll('.reference-list .q-item')[0];
+    const selectedButton = testWrapper.findAll('.bingo-cell')[0];
+    const selectedReference = testWrapper.findAll('.legend-list .legend-item')[0];
+    const unselectedButton = testWrapper.findAll('.bingo-cell')[1];
 
     if (!selectedButton) throw new Error('Button not found')
     if (!selectedReference) throw new Error('SelectedReference not found')
-    expect(selectedButton.classes()).toContain('text-white');
-    expect(selectedReference.classes()).toContain('bg-positive');
+    expect(selectedButton.classes()).toContain('bingo-cell--on');
+    expect(selectedReference.classes()).toContain('legend-item--on');
+    expect(unselectedButton?.classes()).not.toContain('bingo-cell--on');
   });
 
   it('shows bingo notification when bingo is found', async () => {
-    mockUseBingoCard.mockImplementation(() => ({
-      loading: false,
-      bingoCard: ref(mockBingoCard),
-      fetchCard: vi.fn(),
-      bingoFound: ref(true),
-      lobbyHoeBingoFound: ref(false),
-      removeCardFromStorage: vi.fn(),
-    }));
+    resetState({ bingoFound: ref(true) });
+    const testWrapper = mountView();
 
-    const testWrapper = mount(BingoDetailsView, {
-      props: {
-        id: 'test-123'
-      }
-    });
-
-    expect(testWrapper.text()).toContain('Bingo!');
+    expect(testWrapper.find('.win-chip').text()).toContain('BINGO!');
   });
 
   it('shows lobbyhoe-bingo notification when lobbyhoe bingo is found', async () => {
-    mockUseBingoCard.mockImplementation(() => ({
-      loading: false,
-      bingoCard: ref(mockBingoCard),
-      fetchCard: vi.fn(),
-      bingoFound: ref(false),
-      lobbyHoeBingoFound: ref(true),
-      removeCardFromStorage: vi.fn(),
-    }));
+    resetState({ lobbyHoeBingoFound: ref(true) });
+    const testWrapper = mountView();
 
-    const testWrapper = mount(BingoDetailsView, {
-      props: {
-        id: 'test-123'
-      }
-    });
-
-    expect(testWrapper.text()).toContain('LobbyHoe-Bingo!');
+    expect(testWrapper.find('.win-chip--super').text()).toContain('LobbyHoe-BINGO!');
   });
 });
