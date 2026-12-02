@@ -9,6 +9,12 @@
   "platformAutomerge": true,
   "packageRules": [
     {
+      "description": "Hold TypeScript at 6.x: vue-tsc cannot load TypeScript 7 yet. Remove this rule once vue-tsc supports TS 7.",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^0/",
       "automerge": true
