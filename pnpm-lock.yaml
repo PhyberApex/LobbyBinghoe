@@ -187,7 +187,7 @@ importers:
     dependencies:
       '@netlify/database':
         specifier: latest
-        version: 2.0.5
+        version: 2.0.6
       '@quasar/extras':
         specifier: 2.1.0
         version: 2.1.0
@@ -201,8 +201,8 @@ importers:
         specifier: 3.5.47
         version: 3.5.47(typescript@6.0.3)
       vue-router:
-        specifier: 5.7.1
-        version: 5.7.1(@vue/compiler-sfc@3.5.47)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(sass@1.109.0))(vue@3.5.47(typescript@6.0.3))
+        specifier: 5.7.2
+        version: 5.7.2(@vue/compiler-sfc@3.5.47)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(sass@1.109.0))(vue@3.5.47(typescript@6.0.3))
     devDependencies:
       '@quasar/vite-plugin':
         specifier: 2.0.2
@@ -425,12 +425,12 @@ packages:
     resolution: {integrity: sha512-r3ZZhRjEcfEdKIZnoB1RusNgvHuaBRqfCzV4Gi+5A9yUX0S4HTws/ASWqt13wL4y4I+0rqsWGdA2w7EQXHi3+Q==}
     engines: {node: '>=19.0.0'}
 
-  '@netlify/database@2.0.5':
-    resolution: {integrity: sha512-Pu2Eb46X+SrCcmYA6cDxdBnJSJGThZkiEG7AZd5e8CJaYZ/X5bO/0vhIWW9u/bwM2XB02ivlTGlNop8ikhuXmg==}
+  '@netlify/database@2.0.6':
+    resolution: {integrity: sha512-gVi0kIC13UMyoLW48CygB6v3SPx7WoIp9T9CfklgeBVpBYpfce+NmdRPuwHfToVgn5R0iSQQdrskG8cP5YN+6Q==}
     engines: {node: '>=22.12.0'}
 
-  '@netlify/runtime-utils@3.2.0':
-    resolution: {integrity: sha512-HKHWxMgvsfrowLaJ7yT9cfwgUW+JqIWnJzI6229jWTayPw9Zo/h25NrRMOym+vAbQrt34j0GAL2Db3uzTnfnRg==}
+  '@netlify/runtime-utils@3.2.1':
+    resolution: {integrity: sha512-T1wWlCeWKm9BtOeEzX6NIo6E3k2EP6cDuJKSSW9fXtfVh9WRif7BDeSz5Ie521Y6VW7541uyXpULkZCuTGrKGQ==}
     engines: {node: '>=22.12.0'}
 
   '@nodelib/fs.scandir@2.1.5':
@@ -2113,14 +2113,14 @@ packages:
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
 
-  vue-router@5.7.1:
-    resolution: {integrity: sha512-D1kuSYLISxtBVeS+DZUqImvmuNHJdzI8vUCvfbKb5OhzHxmthYyM8ETDTMoHNhKUukUuNlY14nezAsJcDRAnyA==}
+  vue-router@5.7.2:
+    resolution: {integrity: sha512-U4C7Hm0VnweWPk2D+k0CLxtT60oxSsI5ut5nihEQQbrRJEC1pXos29V8LhD7O9Tm+XM3vWwLG7/jmkrznhdBXw==}
     peerDependencies:
       '@pinia/colada': ^2.0.2
-      '@vue/compiler-sfc': ^3.5.34 || ^3.6.0-0 || ^4.0.0
+      '@vue/compiler-sfc': ^3.5.34 || ^3.6.0-0 || ^4.0.0-0
       pinia: ^3.0.4 || ^4.0.2
       vite: ^7.3.0 || ^8.0.0
-      vue: ^3.5.34 || ^3.6.0-0 || ^4.0.0
+      vue: ^3.5.34 || ^3.6.0-0 || ^4.0.0-0
     peerDependenciesMeta:
       '@pinia/colada':
         optional: true
@@ -2415,10 +2415,10 @@ snapshots:
 
   '@neondatabase/serverless@1.1.0': {}
 
-  '@netlify/database@2.0.5':
+  '@netlify/database@2.0.6':
     dependencies:
       '@neondatabase/serverless': 1.1.0
-      '@netlify/runtime-utils': 3.2.0
+      '@netlify/runtime-utils': 3.2.1
       pg: 8.20.0
       waddler: 0.1.1(@neondatabase/serverless@1.1.0)(pg@8.20.0)
       ws: 8.23.1
@@ -2445,7 +2445,7 @@ snapshots:
       - postgres
       - utf-8-validate
 
-  '@netlify/runtime-utils@3.2.0': {}
+  '@netlify/runtime-utils@3.2.1': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -3988,7 +3988,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vue-router@5.7.1(@vue/compiler-sfc@3.5.47)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(sass@1.109.0))(vue@3.5.47(typescript@6.0.3)):
+  vue-router@5.7.2(@vue/compiler-sfc@3.5.47)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(sass@1.109.0))(vue@3.5.47(typescript@6.0.3)):
     dependencies:
       '@vue-macros/common': 3.1.4(vue@3.5.47(typescript@6.0.3))
       '@vue/devtools-api': 8.2.1
