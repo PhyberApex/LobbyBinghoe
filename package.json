@@ -38,7 +38,7 @@
     "jsdom": "31.3.0",
     "npm-run-all2": "9.1.0",
     "prettier": "3.10.3",
-    "sass": "2.1.0",
+    "sass": "2.2.0",
     "start-server-and-test": "3.0.13",
     "typescript": "6.0.3",
     "vite": "8.4.4",
