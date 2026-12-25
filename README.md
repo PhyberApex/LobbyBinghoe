@@ -58,3 +58,7 @@ When deploying to Netlify (or other platforms):
 2. Ensure variables are prefixed with `VITE_` (required for Vite)
 3. Deploy/redeploy the site
 4. Verify in Umami dashboard → Realtime view that pageviews appear
+
+## Author
+
+Made by [Janis Walliser (PhyberApex)](https://phyberapex.de).
